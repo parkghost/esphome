@@ -7,6 +7,9 @@
 
 #include "appliance_base.h"
 #include "esphome/components/sensor/sensor.h"
+#ifdef USE_SWITCH
+#include "esphome/components/switch/switch.h"
+#endif
 
 namespace esphome::midea::ac {
 
@@ -32,6 +35,9 @@ class AirConditioner final : public ApplianceBase<dudanov::midea::ac::AirConditi
   SUB_SENSOR(outdoor_temperature)
   SUB_SENSOR(humidity_setpoint)
   SUB_SENSOR(power)
+#ifdef USE_SWITCH
+  SUB_SWITCH(display_light)
+#endif
 
  public:
   void dump_config() override;
@@ -44,6 +50,9 @@ class AirConditioner final : public ApplianceBase<dudanov::midea::ac::AirConditi
 
   void do_follow_me(float temperature, bool use_fahrenheit, bool beeper = false);
   void do_display_toggle();
+#ifdef USE_SWITCH
+  void set_display_light(bool state);
+#endif
   void do_swing_step();
   void do_beeper_on() { this->set_beeper_feedback(true); }
   void do_beeper_off() { this->set_beeper_feedback(false); }

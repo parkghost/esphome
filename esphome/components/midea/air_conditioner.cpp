@@ -70,6 +70,13 @@ void AirConditioner::on_status_change() {
   set_sensor(this->outdoor_temperature_sensor_, this->base_.getOutdoorTemp());
   set_sensor(this->power_sensor_, this->base_.getPowerUsage());
   set_sensor(this->humidity_setpoint_sensor_, this->base_.getIndoorHum());
+#ifdef USE_SWITCH
+  // The appliance keeps reporting the last display state while it is off, but the display is dark
+  if (this->display_light_switch_ != nullptr) {
+    this->display_light_switch_->publish_state(this->mode != ClimateMode::CLIMATE_MODE_OFF &&
+                                               this->base_.getLight() == dudanov::midea::ac::Display::DISPLAY_ON);
+  }
+#endif
 }
 
 void AirConditioner::control(const ClimateCall &call) {
@@ -213,6 +220,19 @@ void AirConditioner::do_display_toggle() {
 #endif
   this->base_.displayToggle();
 }
+
+#ifdef USE_SWITCH
+void AirConditioner::set_display_light(bool state) {
+  // The display cannot be lit while the appliance is off: restore the reported state instead
+  if (this->mode == ClimateMode::CLIMATE_MODE_OFF) {
+    this->display_light_switch_->publish_state(false);
+    return;
+  }
+  if (state != (this->base_.getLight() == dudanov::midea::ac::Display::DISPLAY_ON))
+    this->do_display_toggle();
+  // No optimistic publish: the status reply reaches the switch through on_status_change()
+}
+#endif
 
 }  // namespace esphome::midea::ac
 

@@ -234,9 +234,10 @@ async def to_code(config):
     # library talks to esp_wifi directly, so no library entry is needed.
     if CORE.is_esp32 and CORE.using_arduino:
         cg.add_library("WiFi", None)
-    # Using the repository until a release containing ESP-IDF support is published
+    # Fork of the upstream repository at the same commit, adding getLight() so the
+    # display state can be read back. Used until dudanov/MideaUART#52 is merged.
     cg.add_library(
         name="MideaUART",
         version=None,
-        repository="https://github.com/dudanov/MideaUART.git#eeea6c3e9b4474f067054592b435be1c4e466815",
+        repository="https://github.com/parkghost/MideaUART.git#8728cee665357a3b27c5d78b79b25f87bfb15269",
     )
